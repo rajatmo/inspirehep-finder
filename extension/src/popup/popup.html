@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <span class="logo">INSPIRE</span>
+      <span class="sub">record finder</span>
+    </header>
+
+    <main id="result" aria-live="polite">
+      <p class="muted">Looking for identifiers on this page…</p>
+    </main>
+
+    <footer>
+      <form id="manual">
+        <input id="query" type="text" placeholder="DOI, arXiv ID or title" autocomplete="off" />
+        <button type="submit">Find</button>
+      </form>
+      <a id="details" class="details" href="#">Details (lookup log)</a>
+    </footer>
+
+    <template id="tpl-record">
+      <article class="record">
+        <a class="title" href="#"></a>
+        <div class="authors"></div>
+        <div class="pub"></div>
+        <div class="meta"></div>
+        <div class="actions">
+          <button data-act="open" class="primary">Open in INSPIRE</button>
+          <button data-act="bibtex">Copy BibTeX</button>
+          <button data-act="texkey">Copy texkey</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="../lib/ids.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

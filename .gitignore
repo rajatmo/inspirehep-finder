@@ -1,0 +1,15 @@
+# Build output (python build.py)
+dist/
+web-ext-artifacts/
+*.xpi
+
+# Local tooling
+.claude/
+__pycache__/
+*.pyc
+.web-extension-id
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,71 @@
+# Lints, tests and packages the extension on every push and pull request.
+# Pushing a tag like v0.1.4 also publishes a GitHub release with the .xpi attached
+# (the tag must match "version" in extension/manifest.json).
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      xpi: ${{ steps.build.outputs.xpi }}
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+
+      # Mozilla's add-on linter: the same checks addons.mozilla.org runs on upload.
+      - name: Lint
+        run: npx --yes web-ext@8 lint --source-dir extension
+
+      # Runs test/test.html in the runner's Chrome. Offline: no INSPIRE/Crossref calls.
+      - name: Test
+        run: python test/run_headless.py
+
+      - name: Build
+        id: build
+        run: python build.py ${{ startsWith(github.ref, 'refs/tags/v') && format('--tag {0}', github.ref_name) || '' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xpi
+          path: ${{ steps.build.outputs.xpi }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: xpi
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" inspirehep-finder-*.xpi \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" \
+            --generate-notes \
+            --notes "Unsigned build. Release Firefox installs it once it is signed: upload it to addons.mozilla.org, or install it from the add-on's AMO page."

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>inspirehep-finder tests</title>
+    <style>
+      body { font: 13px/1.5 ui-monospace, Consolas, monospace; margin: 16px; }
+      .pass { color: #2e7d32; }
+      .fail { color: #c62828; font-weight: bold; }
+      h2 { font: 600 14px system-ui; margin: 16px 0 4px; }
+    </style>
+  </head>
+  <body>
+    <h1 style="font: 600 18px system-ui">inspirehep-finder tests</h1>
+    <p id="summary">Running…</p>
+    <div id="out"></div>
+
+    <!-- Loads the manifest's background scripts in order (all but background.js, which
+         needs the extension APIs), so a new site file is tested without editing this page. -->
+    <script>
+      (async () => {
+        const load = (src) =>
+          new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = () => reject(new Error(`could not load ${src}`));
+            document.body.append(s);
+          });
+        try {
+          const manifest = await (await fetch("../extension/manifest.json")).json();
+          for (const file of manifest.background.scripts) {
+            if (!file.endsWith("/background.js")) await load(`../extension/${file}`);
+          }
+          await load("tests.js");
+        } catch (e) {
+          const s = document.getElementById("summary");
+          s.textContent = `0 passed, 1 failed (${e.message})`;
+          s.className = "fail";
+        }
+      })();
+    </script>
+  </body>
+</html>
