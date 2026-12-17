@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "INSPIRE-HEP Finder",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Finds the INSPIRE-HEP record for the paper on the current page, by DOI, arXiv ID or title.",
 
   "browser_specific_settings": {
